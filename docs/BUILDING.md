@@ -5,12 +5,13 @@
 | 配置 | 当前值 |
 |---|---|
 | JDK | 本地验证使用 21；Java source/target 17 |
-| Wrapper / AGP | 9.5.0 / 9.3.3 |
-| Android SDK | platform 36.1，Build Tools 36.0.0 |
-| 模块 SDK | min 28，target 35，compile 36.1 |
+| Wrapper / AGP | 9.7.0 / 9.3.3 |
+| Android SDK | platform 37，Build Tools 36.0.0 |
+| 模块 SDK | min 28，target 35，compile 37 |
+| UI | Kotlin + Jetpack Compose，Miuix 0.9.4（HyperOS 风格） |
 | 编译 API | 现代 libxposed 102.0.0，compileOnly 固定摘要 Jar |
 | JVM 测试 | JUnit 4.13.2，传递依赖 Hamcrest Core 1.3 |
-| 版本 | 1.0.0-rc1 / 40005，Debug |
+| 版本 | 1.6.0 / 40011；debug 与 release 均启用 R8 |
 
 设置 `JAVA_HOME` 指向自己的 JDK，`ANDROID_HOME` 或 `ANDROID_SDK_ROOT` 指向自己的 SDK。不要提交 `local.properties`、用户 Gradle 缓存或密钥。工程没有固定用户名、SDK/JDK/Gradle 安装路径，也不读取外部 APK、DEX 或研究档案。
 
@@ -60,11 +61,11 @@ python scripts/verify.py
 
 ## 本机可选兼容参数
 
-本轮宿主环境构建使用了既有 JVM Unix-domain-socket 兼容 agent，API Jar 和业务代码不依赖它。该 agent 的来源和适用环境不适合作为通用项目依赖，因此没有复制源码或二进制到候选。
+Gradle 9.7.0 已按 JVM 的 native 编码写 worker 参数文件，中文/非 ASCII 工程路径下的 `testDebugUnitTest` 可正常执行，不再需要额外的 Unix-domain-socket agent。历史环境（Gradle 9.5.0 及更早）曾因 `Unable to establish loopback connection` 无法执行 Gradle 测试，当时使用的 `disable-unix-sockets` agent 未复制进本仓库，也不属于应用依赖。
 
 仅在使用者自行持有并信任相应主机工具时，可执行 `./scripts/build.ps1 -Offline -HostAgent <trusted-agent-path>`。脚本只在本次进程设置/恢复 JAVA_OPTS，并给 Gradle/Test JVM 显式传参数，不改系统环境变量。不要下载或执行未知 agent。这是既有本地可选接口，GitHub Actions 不传入它。
 
-第二轮本机标准 Wrapper 不带 agent，在 Gradle 启动/IPC 阶段出现 `Unable to establish loopback connection`，尚未执行测试；不能记为测试断言失败，也不能记 testDebugUnitTest PASS。使用第一轮已编译且源码未变的测试类，普通 JVM/JUnitCore 不带 agent 直接运行 137 项测试通过，这是独立的补充验证，不替代 Gradle 任务或干净 Ubuntu 验证。没有安装 Docker、启用 WSL 或修改 Windows 系统配置。
+2026-11-30 在包含中文路径的本机上用 Gradle 9.7.0 + JDK21 完成 `testDebugUnitTest`（150 项）、`lintDebug`（0 errors / 8 warnings）以及 debug/release 打包，并用 `preflight.py`（29/29）与 `verify.py`（38/38）校验 1.6.0 APK；这仍是单机结果，不替代干净 Ubuntu 验证。没有安装 Docker、启用 WSL 或修改 Windows 系统配置。
 
 ## 验证范围
 

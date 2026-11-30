@@ -61,14 +61,17 @@ def main():
     check('Pinned API Jar', SHA(ROOT / 'vendor/libxposed-api-102.0.0.jar') == 'a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985')
     check('Pinned Wrapper Jar', SHA(ROOT / 'gradle/wrapper/gradle-wrapper.jar') == '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7')
     wrapper = TEXT(ROOT / 'gradle/wrapper/gradle-wrapper.properties')
-    check('Wrapper distribution verified', 'gradle-9.5.0-bin.zip' in wrapper and 'distributionSha256Sum=553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746' in wrapper)
+    check('Wrapper distribution verified', 'gradle-9.7.0-bin.zip' in wrapper and 'distributionSha256Sum=84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae' in wrapper)
     main_java = list((ROOT / 'app/src/main/java/dev/cheeseowl/gmbg').glob('*.java'))
+    main_kotlin = list((ROOT / 'app/src/main/java/dev/cheeseowl/gmbg').glob('*.kt'))
     test_java = list((ROOT / 'app/src/test/java/dev/cheeseowl/gmbg').glob('*.java'))
-    check('All original source/test units present', len(main_java) == 35 and len(test_java) == 7)
-    check('All Java units use GMBG namespace', all(TEXT(p).startswith('package dev.cheeseowl.gmbg;') for p in main_java + test_java))
-    check('All 149 test methods retained', sum(len(re.findall(r'@Test\b', TEXT(p))) for p in test_java) == 149)
+    check('All original source/test units present', len(main_java) == 34 and len(main_kotlin) == 1 and len(test_java) == 7)
+    check('All source units use GMBG namespace',
+          all(TEXT(p).startswith('package dev.cheeseowl.gmbg;') for p in main_java + test_java) and
+          all(TEXT(p).startswith('package dev.cheeseowl.gmbg') for p in main_kotlin))
+    check('All 150 test methods present', sum(len(re.findall(r'@Test\b', TEXT(p))) for p in test_java) == 150)
     target = TEXT(ROOT / 'app/src/main/java/dev/cheeseowl/gmbg/TargetSpec.java')
-    check('Hook scope/version pins unchanged', all(v in target for v in ['com.android.quicksearchbox', '12.10.0.07203', '212100003L', '5567e02259a58b6499b121da09a37424824d419eaeb99b62520649e8302ca6e8']) and target.count('new Spec(') == 22)
+    check('Hook scope/version pins match 13.1.0', all(v in target for v in ['com.android.quicksearchbox', '13.1.0.112735', '213010035L', '171dd563dc867104b6f83fbf1569a17efdfbf1b4d07cceffe6ccf7fba3b06b74']) and target.count('new Spec(') == 22)
     props = TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/module.prop')
     check('Modern API102 metadata', all(v in props for v in ['minApiVersion=102', 'targetApiVersion=102', 'exceptionMode=protective']))
     check('Modern entry and scope', TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/java_init.list').strip() == 'dev.cheeseowl.gmbg.DiagnosticModule' and TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/scope.list').strip() == 'com.android.quicksearchbox')
@@ -77,8 +80,11 @@ def main():
     check('Read-only provider identity', manifest.find('application/provider').get(ns + 'authorities') == 'dev.cheeseowl.gmbg.flags')
     check('No network or other requested permissions', not manifest.findall('uses-permission'))
     own_gradle = TEXT(ROOT / 'app/build.gradle.kts')
-    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40006', 'versionName = "1.1.0-rc1"']))
-    check('CI SDK/build tool values match source', 'minorApiLevel = 1' in own_gradle and 'release(36)' in own_gradle and 'buildToolsVersion = "36.0.0"' in own_gradle)
+    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40011', 'versionName = "1.6.0"']))
+    check('CI SDK/build tool values match source', 'compileSdk = 37' in own_gradle and 'buildToolsVersion = "36.0.0"' in own_gradle)
+    check('Kotlin/Compose/Miuix UI toolchain declared', all(v in own_gradle for v in [
+        'org.jetbrains.kotlin.plugin.compose', 'compose = true',
+        'top.yukonga.miuix.kmp:miuix-ui:0.9.4']))
     workflow = TEXT(ROOT / '.github/workflows/android-debug.yml')
     check('CI pins three official Actions', all(p in workflow for p in [
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',

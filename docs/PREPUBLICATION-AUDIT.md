@@ -2,6 +2,8 @@
 
 审核日期：2026-10-20。版本为 1.0.0-rc1 / 40005。本次状态清理仅修改文档和一处过时设置文字，不修改业务代码。
 
+> **当前状态（2026-11-30）**：本文是 40005 首次公开前的历史审计，不是 1.6.0 的发布审查。当前版本为 1.6.0 / 40011，双版本静态映射，门禁只保留包名/主进程/签名证书；最新验证见 `项目说明.md`、`06_构建产物/README.md` 与本目录 `MANUAL-REGRESSION.md`。
+
 ## 授权与署名
 
 - 自有源码和文档已按用户决定采用 **Apache-2.0**，公开署名 **Cheese owl**。根 LICENSE 是 Apache 官方完整文本，SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`。
@@ -15,12 +17,14 @@
 
 README 中英文已更新为 AI 代码/脚本实现与真人需求、设备、测试、反馈、验收和许可决策分工；没有虚构人工代码审查或专业安全审计。个人维护政策不承诺长期更新、未来兼容、所有 Bug 修复或响应时限，不增加 Apache 使用限制。
 
-40005 / `dev.cheeseowl.gmbg` 已由用户手动确认正常工作（**USER_REPORTED**）：Xiaomi 15 Pro / `haotian` / HyperOS `OS3.0.309` / Android 16 / QSB `12.10.0.07203`。该反馈不代表其他设备或所有回归项目均已验证。目标 versionCode 为 212100003，框架需要现代 libxposed API102。
+40005 / `dev.cheeseowl.gmbg` 已由用户手动确认正常工作（**USER_REPORTED**）：Xiaomi 15 Pro / `haotian` / HyperOS `OS3.0.309` / Android 16 / QSB `12.10.0.07203`。该反馈不代表其他设备或所有回归项目均已验证。当时记录的 modern 目标 versionCode 为 213010035；当前 1.6.0 同时支持 212100003 与 213010035。框架需要现代 libxposed API102。
 
 ## 真实验证结果与限制
 
 | 项目 | 结果及范围 |
 |---|---|
+| 2026-11-30 本地（1.6.0 双版本映射） | **LOCAL_PASS**：JDK21 / Gradle 9.7.0 / AGP 9.3.3，中文路径下 `testDebugUnitTest` 150 项通过、`lintDebug` 0 errors/8 warnings、debug/release 打包成功；`preflight.py` 29/29、`verify.py` 38/38；release 已由用户授权 ADB 安装，功能回归 NOT_RUN |
+| 2026-11-24 本地（Miuix 界面 + Gradle 9.7.0） | **LOCAL_PASS**：JDK21 / Gradle 9.7.0 / AGP 9.3.3，中文路径下 `testDebugUnitTest` 149 项通过、`lintDebug` 0 errors/12 warnings、`assembleDebug` 与 `assembleRelease` 成功；由 40007 / 1.2.0-rc1 源码直接构建，未做真机验证 |
 | 第一轮本地 Gradle Debug/JVM/Lint | 历史 LOCAL_PASS，使用既有可选主机 agent；137 测试，Lint 0 errors/11 warnings；记录已保留 |
 | 第二轮标准 Wrapper，不带 agent | **FAILED_ENV**：`Unable to establish loopback connection`，发生于启动/IPC；测试尚未执行，不是断言失败，不记 testDebugUnitTest PASS |
 | 第二轮普通 JVM/JUnitCore，不带 agent | **LOCAL_PASS，137 项**；使用第一轮已编译且源码未变的测试类，是补充验证，不替代 Gradle 任务 |

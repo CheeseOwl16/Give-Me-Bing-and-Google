@@ -9,7 +9,7 @@ import java.lang.reflect.Field;
 final class HistoryHost {
     private final Class<?> receiver,view;private final Field branch,owner,resumed;
     HistoryHost(ClassLoader loader) throws ReflectiveOperationException {
-        receiver=Class.forName("m2.h",false,loader);view=Class.forName("y2.V",false,loader);
+        receiver=Class.forName(TargetSpec.HISTORY_RECEIVER,false,loader);view=Class.forName(TargetSpec.UI_VIEW,false,loader);
         if(!View.class.isAssignableFrom(view))throw new NoSuchFieldException();
         branch=field(receiver,"a",int.class);owner=field(receiver,"b",view);resumed=field(view,"E",boolean.class);
     }

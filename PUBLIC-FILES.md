@@ -1,6 +1,6 @@
 # 拟提交公开文件清单
 
-共 84 个文件，包含此清单和 SHA256 清单。自有源码采用 Apache-2.0，第三方许可单独保留；公开范围以本清单为准。
+共 87 个文件，包含此清单和 SHA256 清单。自有源码采用 Apache-2.0，第三方许可单独保留；公开范围以本清单为准。
 
 `.local/` 为本地构建、阶段快照、工具及验证记录，不属于源码提交集合；不得压缩/拖拽整个目录上传。公开集合不含 local.properties、APK、设备日志、研究输入、签名材料或缓存。CI 从源码构建 Debug Artifact，不把产物回写分支。
 
@@ -9,15 +9,8 @@
 .github/workflows/android-debug.yml
 .gitignore
 ACKNOWLEDGEMENTS.md
-LICENSE
-LICENSES/Apache-2.0.txt
-LICENSES/Gradle-Wrapper.txt
-NOTICE
-PUBLIC-FILES.md
-PUBLIC-FILES.sha256
-README.md
-README_EN.md
 app/build.gradle.kts
+app/proguard-rules.pro
 app/src/main/AndroidManifest.xml
 app/src/main/java/dev/cheeseowl/gmbg/Around.java
 app/src/main/java/dev/cheeseowl/gmbg/BrowserDispatcher.java
@@ -37,7 +30,7 @@ app/src/main/java/dev/cheeseowl/gmbg/FeatureState.java
 app/src/main/java/dev/cheeseowl/gmbg/HistoryDomain.java
 app/src/main/java/dev/cheeseowl/gmbg/HistoryHost.java
 app/src/main/java/dev/cheeseowl/gmbg/HistoryScope.java
-app/src/main/java/dev/cheeseowl/gmbg/InfoActivity.java
+app/src/main/java/dev/cheeseowl/gmbg/InfoActivity.kt
 app/src/main/java/dev/cheeseowl/gmbg/LauncherIconController.java
 app/src/main/java/dev/cheeseowl/gmbg/NativeSuggestionDomain.java
 app/src/main/java/dev/cheeseowl/gmbg/NativeSuggestionHost.java
@@ -54,8 +47,10 @@ app/src/main/java/dev/cheeseowl/gmbg/TakeoverCapability.java
 app/src/main/java/dev/cheeseowl/gmbg/TargetSpec.java
 app/src/main/java/dev/cheeseowl/gmbg/Trace.java
 app/src/main/java/dev/cheeseowl/gmbg/WebPolicy.java
-app/src/main/res/drawable/ic_diagnostic.xml
-app/src/main/res/values/ids.xml
+app/src/main/res/drawable/ic_launcher_foreground.xml
+app/src/main/res/drawable/ic_launcher_monochrome.xml
+app/src/main/res/mipmap/ic_launcher.xml
+app/src/main/res/values/colors.xml
 app/src/main/res/values/strings.xml
 app/src/main/res/xml/data_extraction_rules.xml
 app/src/main/resources/META-INF/xposed/java_init.list
@@ -80,6 +75,14 @@ gradle/wrapper/gradle-wrapper.jar
 gradle/wrapper/gradle-wrapper.properties
 gradlew
 gradlew.bat
+LICENSE
+LICENSES/Apache-2.0.txt
+LICENSES/Gradle-Wrapper.txt
+NOTICE
+PUBLIC-FILES.md
+PUBLIC-FILES.sha256
+README.md
+README_EN.md
 scripts/build.ps1
 scripts/dex_inspect.py
 scripts/package_debug.py
@@ -87,15 +90,15 @@ scripts/preflight.py
 scripts/prepare_ci_sdk.py
 scripts/verify.py
 settings.gradle.kts
-vendor/README.md
 vendor/libxposed-api-102.0.0.jar
+vendor/README.md
 ```
 
 PUBLIC-FILES.sha256 覆盖本清单内除 SHA 文件自身的所有内容。两份 Jar 是已核验许可的 Wrapper/API 编译输入。修改文件后需重新核对并更新清单；preflight 将拒绝未匹配文件或摘要。
 
 ## 跨平台摘要规则
 
-`.gitattributes` 规定文本以 LF 存入 Git 并检出；Jar 等二进制禁止换行转换。SHA256 清单覆盖 83 项，不包含清单自身。
+`.gitattributes` 规定文本以 LF 存入 Git 并检出；Jar 等二进制禁止换行转换。SHA256 清单覆盖 86 项，不包含清单自身。
 
 修改公开文件后，先核对并暂存确切的公开集合，再执行：
 

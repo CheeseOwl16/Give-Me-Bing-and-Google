@@ -12,7 +12,6 @@ import android.util.Log;
 import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface;
 import io.github.libxposed.api.XposedInterface;
-import java.io.FileInputStream;
 import java.lang.reflect.Method;
 import java.security.MessageDigest;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,10 +40,6 @@ public final class DiagnosticModule extends XposedModule {
         try {
             if (!mainProcess || !param.isFirstPackage() || !TargetSpec.PACKAGE.equals(param.getPackageName()) ||
                 getApiVersion()!=102 || !ready.compareAndSet(false,true)) return;
-            // Exact base APK identity also pins the P1 DEX and signer. No APK contents are loaded into this module.
-            if (!TargetSpec.APK_SHA.equals(fileSha(param.getApplicationInfo().sourceDir))) {
-                status(DiagnosticLog.Event.GATE_REJECT,DiagnosticLog.Hook.MODULE,DiagnosticLog.Reason.IDENTITY); return;
-            }
             ClassLoader loader=param.getClassLoader();
             Method attach=Application.class.getDeclaredMethod("attach",Context.class);
             hook(attach).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).setId("qsbp2.bootstrap")
@@ -54,7 +49,9 @@ public final class DiagnosticModule extends XposedModule {
                     try {
                         Object arg=chain.getArg(0);
                         if (arg instanceof Context && TargetSpec.PACKAGE.equals(((Context)arg).getPackageName())) {
-                            if (!verify((Context)arg)) {
+                            Context host=(Context)arg;
+                            if (features==null) features=new FeatureClient(host);
+                            if (!verify(host)) {
                                 status(DiagnosticLog.Event.GATE_REJECT,DiagnosticLog.Hook.MODULE,DiagnosticLog.Reason.IDENTITY);
                             } else if (installed.compareAndSet(false,true)) {
                                 status(DiagnosticLog.Event.GATE_OK,DiagnosticLog.Hook.MODULE,DiagnosticLog.Reason.NONE);
@@ -71,16 +68,20 @@ public final class DiagnosticModule extends XposedModule {
             status(DiagnosticLog.Event.INSTALL_FAIL,DiagnosticLog.Hook.BOOTSTRAP,DiagnosticLog.Reason.INSTALL);
         }
     }
+    /** Identity gate: package + process + original MIUI signer. No version or APK hash limit. */
     private boolean verify(Context context) throws Exception {
         if (!TargetSpec.PACKAGE.equals(context.getPackageName())) return false;
         PackageInfo p=context.getPackageManager().getPackageInfo(TargetSpec.PACKAGE,PackageManager.GET_SIGNING_CERTIFICATES);
-        if (!TargetSpec.knownVersion(p.versionName,p.getLongVersionCode()) || p.signingInfo==null) return false;
+        if (p.signingInfo==null) return false;
         Signature[] signers=p.signingInfo.getApkContentsSigners();
-        return signers.length==1 && TargetSpec.CERT_SHA.equals(hex(MessageDigest.getInstance("SHA-256").digest(signers[0].toByteArray())));
+        if (signers.length!=1 || !TargetSpec.CERT_SHA.equals(hex(MessageDigest.getInstance("SHA-256").digest(signers[0].toByteArray())))) return false;
+        // Pick the pinned mapping by version; unknown versions fall back to the modern profile.
+        TargetSpec.select(p.getLongVersionCode());
+        return true;
     }
     private void installAll(ClassLoader loader,Context context) {
         ReadState state=new ReadState(loader);
-        features=new FeatureClient(context);
+        if (features==null) features=new FeatureClient(context);
         try{browser=new BrowserRedirect(features,loader,events);}catch(Throwable ignored){browser=null;}
         try{nativeSuggestions=new NativeSuggestionDomain(loader,events);}catch(Throwable ignored){nativeSuggestions=null;}
         try{histories=new HistoryDomain(loader,events);}catch(Throwable ignored){histories=null;}
@@ -92,6 +93,7 @@ public final class DiagnosticModule extends XposedModule {
         for (TargetSpec.Spec spec:TargetSpec.all()) {
             try {
                 Method method=TargetSpec.resolve(loader,spec);
+                if (method==null) throw new NoSuchMethodException();
                 hook(method).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).setId("qsbp2."+spec.id().name())
                     .intercept(chain -> {
                         Trace.Frame[] frame={null};
@@ -194,14 +196,6 @@ public final class DiagnosticModule extends XposedModule {
     }
     private void status(DiagnosticLog.Event e,DiagnosticLog.Hook h,DiagnosticLog.Reason r) {
         try { events.emit(e,h,DiagnosticLog.Phase.STATUS,null,r); } catch (Throwable ignored) { }
-    }
-    private static String fileSha(String path) throws Exception {
-        MessageDigest digest=MessageDigest.getInstance("SHA-256");
-        try (FileInputStream in=new FileInputStream(path)) {
-            byte[] buffer=new byte[32768]; int n;
-            while ((n=in.read(buffer))!=-1) digest.update(buffer,0,n);
-        }
-        return hex(digest.digest());
     }
     private static String hex(byte[] bytes) {
         char[] chars=new char[bytes.length*2]; String alphabet="0123456789abcdef";

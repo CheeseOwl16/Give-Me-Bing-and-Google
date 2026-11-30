@@ -11,7 +11,7 @@ import org.json.JSONObject;
 final class SuggestionDiagnostics {
     private final Field owner,completionIntent,completionType;
     SuggestionDiagnostics(ClassLoader loader) throws ReflectiveOperationException {
-        Class<?> u=Class.forName("y2.U",false,loader),v=Class.forName("y2.V",false,loader);
+        Class<?> u=Class.forName(TargetSpec.UI_LISTENER,false,loader),v=Class.forName(TargetSpec.UI_VIEW,false,loader);
         owner=field(u,"a",v);completionIntent=field(v,"W",Intent.class);completionType=field(v,"a0",String.class);
     }
     private static Field field(Class<?> type,String name,Class<?> expected) throws ReflectiveOperationException {

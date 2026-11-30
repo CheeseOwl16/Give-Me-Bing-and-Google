@@ -34,15 +34,15 @@ GMBG（Give Me Bing and Google!）是一个针对小米系统「搜索」组件�
 | Android     | Android 16                   |
 | 目标应用        | 小米搜索                         |
 | 目标包名        | `com.android.quicksearchbox` |
-| 目标版本        | `12.10.0.07203`              |
-| versionCode | `212100003`                  |
+| 适配版本 1      | `12.10.0.07203` / `212100003` |
+| 适配版本 2      | `13.1.0.112735` / `213010035` |
 | Hook API    | libxposed API 102            |
 
 需要支持现代 **libxposed API 102** 的 LSPosed 兼容框架。
 
-模块包含针对目标搜索组件的版本、签名和方法校验，因此其他设备、固件或搜索组件版本不一定能够正常工作。
+模块内置两套映射表，按宿主 versionCode 自动选择；签名证书、包名和主进程校验仍然保留，但不再限制版本号或 APK 哈希。其它版本默认使用 13.1 表，不保证可用。
 
-目前没有对其他设备进行广泛适配测试。
+目前没有对其他设备进行广泛适配测试；13.0.1 等中间版本不在声明支持范围内。
 
 ## 下载与安装
 
@@ -94,19 +94,25 @@ GMBG 不需要网络权限，也不会主动上传搜索记录或发送遥测数
 
 实际网页搜索仍由浏览器处理。
 
+设置界面使用 AndroidX / Jetpack Compose / Miuix。AndroidX 依赖在清单合并时会自动加入一条仅本应用可用的 signature 级自定义权限 `dev.cheeseowl.gmbg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`，用于动态注册广播接收器；它不授予任何系统能力或网络访问，模块自身仍不声明任何系统权限。
+
+## 设置界面
+
+设置界面使用 Kotlin + Jetpack Compose，并通过 [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.4（`top.yukonga.miuix.kmp`）实现 MIUI/HyperOS 风格组件。Miuix 是面向 Compose Multiplatform 的 UI 库，采用 Apache-2.0 许可；本模块使用其中的 `miuix-ui` 与 `miuix-preference`。
+
 ## 从源码构建
 
-项目使用 Java、Gradle 和现代 libxposed API 102。
+项目使用 Java、Kotlin、Jetpack Compose（Miuix/HyperOS 风格设置界面）、Gradle 和现代 libxposed API 102。
 
 主要构建环境：
 
 - JDK 21
 
-- Gradle 9.5.0
+- Gradle 9.7.0
 
 - Android Gradle Plugin 9.3.3
 
-- Android SDK 36.1
+- Android SDK 37
 
 - Android Build Tools 36.0.0
 
@@ -136,6 +142,8 @@ GitHub Actions 工作流位于 [.github/workflows/android-debug.yml](.github/wor
 
 - [libxposed-api](https://github.com/JingMatrix/libxposed-api) — 现代 Xposed Hook API。
 
+- [Miuix](https://github.com/compose-miuix-ui/miuix) — 面向 Compose Multiplatform 的 MIUI/HyperOS 风格 UI 库（Apache-2.0）；设置页使用其 0.9.4 的 `miuix-ui` / `miuix-preference` 组件。
+
 感谢这些项目的作者和贡献者。
 
 具体来源及第三方许可证信息请参阅 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
@@ -144,6 +152,6 @@ GitHub Actions 工作流位于 [.github/workflows/android-debug.yml](.github/wor
 
 Copyright 2026 Cheese owl
 
-项目自有源码及文档采用 [Apache License 2.0](LICENSE) 开源。第三方材料仍遵循各自许可证，详见 [NOTICE](NOTICE) 和 [LICENSES](LICENSES/)。
+项目自有源码及文档采用 [Apache License 2.0](LICENSE) 开源。第三方材料仍遵循各自许可证；Miuix 同样采用 Apache-2.0，详见 [NOTICE](NOTICE)、[LICENSES](LICENSES/) 和 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
 
 本项目与 Xiaomi、Google、Microsoft、Chrome 等相关厂商没有官方关联。

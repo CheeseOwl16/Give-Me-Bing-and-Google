@@ -4,7 +4,7 @@
 
 ## 环境与顺序
 
-GitHub 托管 `ubuntu-24.04`，JDK21 / Temurin，项目 Wrapper9.5.0、AGP9.3.3。官方 runner 的 Android command-line tools 通过 sdkmanager 接受 SDK 许可并确保 `platforms;android-36.1`、`build-tools;36.0.0` 已安装。无需 QSB APK、DEX、私有研究材料、本机路径或私人 agent。
+GitHub 托管 `ubuntu-24.04`，JDK21 / Temurin，项目 Wrapper9.7.0、AGP9.3.3。官方 runner 的 Android command-line tools 通过 sdkmanager 接受 SDK 许可并确保 `platforms;android-37`、`build-tools;36.0.0` 已安装。无需 QSB APK、DEX、私有研究材料、本机路径或私人 agent。
 
 执行顺序严格为：
 
@@ -40,11 +40,12 @@ GitHub 托管 `ubuntu-24.04`，JDK21 / Temurin，项目 Wrapper9.5.0、AGP9.3.3�
 
 ## 真实验证边界
 
-- LOCAL_PASS：本机普通 JVM、不带任何 agent，直接 JUnitCore 执行全部 137 项测试通过；测试源码/业务 Java 未修改。
-- 本机标准 Gradle、不带 agent：失败 `Unable to establish loopback connection`，发生于 Gradle 启动/IPC 阶段，尚未执行测试。这不是测试断言失败。
+- LOCAL_PASS（2026-11-30，1.6.0）：本机 Windows + JDK21 + Gradle 9.7.0，在包含中文的工程路径下完成 `testDebugUnitTest` 150 项通过、`lintDebug` 0 errors / 8 warnings、debug/release 打包；`preflight.py` 29/29、`verify.py` 38/38。Gradle 9.7.0 修复了旧版 worker 参数文件编码问题。
+- 历史：Gradle 9.5.0 在这台机器上因 worker 参数文件按 UTF-8 写入、JVM 按系统 ANSI 编码读取而找不到测试类；该问题不是测试断言失败，已由升级 Wrapper 解决。
 - Docker daemon 不可用，WSL 访问受限，未通过本地 Linux 环境模拟 runner。没有启动 Docker 服务、虚拟机或 Android 模拟器。
 - 工作流 YAML 已本地解析，官方 Action 输入和权限/顺序/Artifact 白名单已静态核对。辅助解析器只在本地使用；CI 源码检查仍为 Python 标准库，无新的公开 PyYAML 依赖。
 - **GitHub 托管 CI：NOT_RUN**。Ubuntu 不带 agent 的完整编译/测试尚无运行证据；首次真实运行可能暴露 SDK 仓库、AGP、网络或 runner 差异，必须如实处理，不能视 YAML 有效为成功。
 - 40005 / `dev.cheeseowl.gmbg` 已由用户手动确认正常工作（**USER_REPORTED**）：Xiaomi 15 Pro / `haotian` / HyperOS `OS3.0.309` / Android 16 / QSB `12.10.0.07203`。该反馈不代表其他设备或所有回归项目均已验证。
+- 1.3.0 / 40008 由用户自行安装到 QSB `13.1.0.112735`，反馈“是正常的”（**USER_REPORTED，未逐项说明回归范围**）。1.6.0 的双版本选表与功能回归仍为 NOT_RUN。
 
 工作流已经有正规的公开构建路径，但没有证明它必然成功。首次上传后需由作者观察完整成功运行，才能把该次 CI 标为 PASS。

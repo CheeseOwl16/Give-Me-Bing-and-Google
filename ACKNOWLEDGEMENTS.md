@@ -25,21 +25,25 @@
 |---|---|---|
 | `vendor/libxposed-api-102.0.0.jar` | libxposed 发布，Apache-2.0；从官方 Maven AAR 提取的未修改 classes.jar；保留完整 [Apache-2.0](LICENSES/Apache-2.0.txt)。获取方式、摘要见 [vendor](vendor/README.md) | 否，compileOnly |
 | `gradlew`、`gradlew.bat`、`gradle/wrapper/gradle-wrapper.jar` | Gradle Wrapper，Apache-2.0。脚本原版权头保留；Jar 内 LICENSE 保留，并另存 [完整文本](LICENSES/Gradle-Wrapper.txt)。未改写 Wrapper 实现，properties 固定版本与下载校验 | 否 |
+| AndroidX Core / Activity / Lifecycle / Compose 系列 | Apache-2.0，经 Google Maven 解析。用于设置界面（Compose + Activity）与系统组件兼容 | 是 |
+| [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.4（`top.yukonga.miuix.kmp`） | Apache-2.0，经 Maven Central 解析。HyperOS 风格 Compose 组件（界面外观与偏好控件） | 是 |
+
+AndroidX 依赖在清单合并时会引入一个应用私有的 signature 级权限 `dev.cheeseowl.gmbg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`，以及 `androidx.startup` / `profileinstaller` 组件；它们只用于依赖自身的初始化，不提供网络或读取搜索内容的能力。模块源码仍不声明任何系统权限。
 
 API 定义还核对了公开 [JingMatrix/libxposed-api](https://github.com/JingMatrix/libxposed-api/tree/39cac0845771547c9c67a3e3ce255af110a54a0e) 和 [Vector](https://github.com/JingMatrix/Vector/tree/ddeed8ca1ffedfaba7f4341b911089906862d5c4)；没有将其框架或管理器实现加入候选。它们不是对用户框架全部实现的证明。API 源码快照及分发 Jar 未发现单独 NOTICE 文件；若今后更换依赖，需重新检查。
 
 ## 仅供构建/测试的依赖
 
 - JUnit 4.13.2：EPL-1.0；Hamcrest Core 1.3：BSD-3-Clause。由 Gradle 解析，仅 JVM 测试，不随源码候选附带 Jar，不进入 APK。
-- Gradle 9.5.0、AGP 9.3.3、JDK21、Android SDK36.1 / Build Tools36.0.0：外部工具链，不将其发行包或源码搬入本仓库。
-- Debug APK 含 AGP 根据 Android boot classpath 自动生成的 global synthetics/SDK API model 支持定义，不应宣传成“只有自有包类”。本地检查将该 DEX 与构建工具输出逐字节比较；未复制 QSB 二进制。正式 APK 发行时仍需审阅工具生成代码与 SDK/R8 适用通知，源码候选审核不能替代最终发行闭包审查。
+- Gradle 9.7.0、AGP 9.3.3、JDK21、Android SDK37 / Build Tools36.0.0：外部工具链，不将其发行包或源码搬入本仓库。
+- Debug APK 含 AGP/R8 针对 Android boot classpath 与 Compose 生成的合成/运行时支持代码，不应宣传成“只有自有包类”。本地检查改为拒绝 QSB 宿主类、旧命名空间与捆绑 API，并允许已审阅的 AndroidX/Kotlin/Miuix 运行时；未复制 QSB 二进制。正式 APK 发行时仍需审阅工具生成代码与 SDK/R8 适用通知。
 - 本机可选 JVM 兼容 agent 不分发，也不是应用依赖；公开构建脚本只接受使用者显式提供的可信文件路径。
 
 ## 已采用的项目许可及保留边界
 
 作者已明确选择 **Apache License, Version 2.0（Apache-2.0）**，公开署名 **Cheese owl**。根 LICENSE 使用 Apache 官方完整文本；根 NOTICE 仅记录项目署名和许可范围，不是额外使用限制。LICENSES/ 中既有第三方文本、Wrapper 版权头和二进制内通知保持原样。
 
-先前的许可证选项讨论已由此决定取代；不再将自有代码标为待选或暂定 GPL。项目级声明覆盖自有 Java/测试、资源、构建与检查脚本、文档；不为添加头部而改动冻结的 Java，也不修改第三方文件的版权头。新增自有工作流/脚本使用 SPDX-License-Identifier: Apache-2.0。
+先前的许可证选项讨论已由此决定取代；不再将自有代码标为待选或暂定 GPL。项目级声明覆盖自有 Java/Kotlin/Compose、测试、资源、构建与检查脚本、文档；不为添加头部而改动冻结的 Java，也不修改第三方文件的版权头。新增自有工作流/脚本使用 SPDX-License-Identifier: Apache-2.0。
 
 Apache-2.0 的采用不是已证明完全无版权风险。此前未发现 Hyper Helper、Fxxk 实现代码被直接复用的结论及其局限仍保留。若发现 GPL 实现翻译/衍生或未知授权材料，应停止相关发行，重新确认准确授权、整体兼容性、修改通知和对应源码义务，不能用致谢或本项目 Apache 声明覆盖。MIT 重要部分若被复用，仍需保留 DuhMatt 版权和完整许可。
 

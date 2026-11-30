@@ -1,6 +1,7 @@
 # Generated local outputs, diagnostics and machine-specific settings
 /.local/
 /.gradle/
+/.kotlin/
 **/build/
 /local.properties
 /.idea/

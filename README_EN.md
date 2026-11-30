@@ -34,15 +34,15 @@ The module has been manually tested in the following environment:
 | Android            | Android 16                   |
 | Target application | Xiaomi Search                |
 | Target package     | `com.android.quicksearchbox` |
-| Target version     | `12.10.0.07203`              |
-| versionCode        | `212100003`                  |
+| Supported version 1 | `12.10.0.07203` / `212100003` |
+| Supported version 2 | `13.1.0.112735` / `213010035` |
 | Hook API           | libxposed API 102            |
 
 A compatible LSPosed framework supporting the modern **libxposed API 102** is required.
 
-GMBG performs strict version, signature, and method checks against the target Xiaomi Search component. Other devices, firmware versions, or Search app versions may not work.
+GMBG ships two static mapping profiles and selects one by host versionCode. Package, main-process and signing-certificate checks remain, but version number and APK hash are no longer restricted. Other versions fall back to the 13.1 profile and are not guaranteed to work.
 
-Broad compatibility testing has not been performed.
+Broad compatibility testing has not been performed; intermediate versions such as 13.0.1 are outside the declared support range.
 
 ## Download and Installation
 
@@ -94,19 +94,25 @@ It stores only the configuration needed for its feature switches and search engi
 
 Web requests are still handled by the browser.
 
+The settings UI uses AndroidX / Jetpack Compose / Miuix. Manifest merging adds one app-private signature-level permission, `dev.cheeseowl.gmbg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, for dynamically registered broadcast receivers. It grants no system capability or network access; the module still declares no system permissions.
+
+## Settings UI
+
+The settings screen is built with Kotlin + Jetpack Compose and uses [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.4 (`top.yukonga.miuix.kmp`) for MIUI/HyperOS-style components. Miuix is a UI library for Compose Multiplatform licensed under Apache-2.0; this module uses its `miuix-ui` and `miuix-preference` artifacts.
+
 ## Building from Source
 
-GMBG is written in Java and uses Gradle with the modern libxposed API 102.
+GMBG is written in Java and Kotlin, uses Jetpack Compose / Miuix for the settings UI, and targets the modern libxposed API 102.
 
 Main build requirements:
 
 - JDK 21
 
-- Gradle 9.5.0
+- Gradle 9.7.0
 
 - Android Gradle Plugin 9.3.3
 
-- Android SDK 36.1
+- Android SDK 37
 
 - Android Build Tools 36.0.0
 
@@ -136,6 +142,8 @@ The development of this project was informed by ideas from the following open-so
 
 - [libxposed-api](https://github.com/JingMatrix/libxposed-api) — Modern Xposed Hook API.
 
+- [Miuix](https://github.com/compose-miuix-ui/miuix) — A Compose Multiplatform UI library with MIUI/HyperOS-style components (Apache-2.0); the settings screen uses its 0.9.4 `miuix-ui` / `miuix-preference` artifacts.
+
 Thanks to the authors and contributors of these projects.
 
 For details about references and third-party licenses, see [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
@@ -144,6 +152,6 @@ For details about references and third-party licenses, see [ACKNOWLEDGEMENTS.md]
 
 Copyright 2026 Cheese owl
 
-Project-owned source code and documentation are licensed under the [Apache License 2.0](LICENSE). Third-party materials remain subject to their respective licenses. See [NOTICE](NOTICE) and [LICENSES](LICENSES/).
+Project-owned source code and documentation are licensed under the [Apache License 2.0](LICENSE). Third-party materials remain subject to their respective licenses; Miuix is also Apache-2.0. See [NOTICE](NOTICE), [LICENSES](LICENSES/) and [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 
 This project is not affiliated with Xiaomi, Google, Microsoft, Chrome, or their respective owners.

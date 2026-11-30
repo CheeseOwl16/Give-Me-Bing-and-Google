@@ -49,9 +49,11 @@ def main():
         (private / (name + '.txt')).write_text(outputs[name], encoding='utf-8')
         check(name + ' tool succeeds', run.returncode == 0)
     bad = outputs['badging']
-    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40006'" in bad and "versionName='1.1.0-rc1'" in bad)
+    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40011'" in bad and "versionName='1.6.0'" in bad)
     check('APK display name', 'Give Me Bing and Google!' in bad)
-    check('APK no requested permissions', not re.search(r'^uses-permission', bad, re.M))
+    permissions = re.findall(r"^uses-permission: name='([^']+)'", bad, re.M)
+    check('APK only declares the reviewed androidx receiver permission',
+          permissions == [APP + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'])
     check('Debuggable candidate', 'application-debuggable' in bad)
     check('Compiled components and authority', all(v in outputs['manifest'] for v in [APP + '.InfoActivity', APP + '.FeatureProvider', APP + '.flags']))
     check('Module own SDK values', "minSdkVersion:'28'" in bad and "targetSdkVersion:'35'" in bad)
@@ -63,9 +65,13 @@ def main():
     check('Activity relative component', application.find('activity').get(ns + 'name') == '.InfoActivity')
     check('Description and label resources', application.get(ns + 'label') == '@string/app_name' and application.get(ns + 'description') == '@string/module_description')
     source = ROOT / 'app/src/main/java/dev/cheeseowl/gmbg'
-    texts = {p.name: TEXT(p) for p in source.glob('*.java')}
-    check('Migrated Java sources', len(texts) == 35 and all(t.startswith('package ' + APP + ';') for t in texts.values()))
-    check('No old self namespace in sources', all('dev.qsbfix.diagnostics' not in t for t in texts.values()))
+    sources = {p.name: TEXT(p) for p in source.glob('*.java')}
+    kotlin_sources = {p.name: TEXT(p) for p in source.glob('*.kt')}
+    texts = sources
+    check('Migrated sources', len(sources) == 34 and len(kotlin_sources) == 1 and
+          all(t.startswith('package ' + APP + ';') for t in sources.values()) and
+          all(t.startswith('package ' + APP) for t in kotlin_sources.values()))
+    check('No old self namespace in sources', all('dev.qsbfix.diagnostics' not in t for t in list(sources.values()) + list(kotlin_sources.values())))
     check('Provider class agrees', f'"{APP}.flags"' in texts['FeatureProvider.java'])
     gradle = TEXT(ROOT / 'app/build.gradle.kts')
     check('Gradle identity', f'namespace = "{APP}"' in gradle and f'applicationId = "{APP}"' in gradle)
@@ -73,7 +79,7 @@ def main():
     check('Pinned API Jar', SHA(ROOT / 'vendor/libxposed-api-102.0.0.jar') == 'a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985')
     check('Pinned unchanged Wrapper Jar', SHA(ROOT / 'gradle/wrapper/gradle-wrapper.jar') == '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7')
     target = texts['TargetSpec.java']
-    check('Original QSB safety identifiers', all(v in target for v in [TARGET, '12.10.0.07203', '212100003L', '5567e02259a58b6499b121da09a37424824d419eaeb99b62520649e8302ca6e8', 'c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025']))
+    check('Pinned QSB safety identifiers', all(v in target for v in [TARGET, '13.1.0.112735', '213010035L', '171dd563dc867104b6f83fbf1569a17efdfbf1b4d07cceffe6ccf7fba3b06b74', 'c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025']))
     check('Twenty-two business Hook specs', target.count('new Spec(') == 22)
     check('API102 runtime guard retained', 'getApiVersion()!=102' in texts['DiagnosticModule.java'])
     check('Engine/browser independent keys', all(k in texts['FeatureProvider.java'] for k in ['takeover_enabled', 'browser_enabled', 'engine_choice', 'revision']))
@@ -85,19 +91,26 @@ def main():
         check('API102 metadata', all(v in meta.get('META-INF/xposed/module.prop', '') for v in ['minApiVersion=102', 'targetApiVersion=102', 'staticScope=true', 'exceptionMode=protective']))
         check('No legacy entry', 'assets/xposed_init' not in names)
         dexes = [archive.read(n) for n in names if re.fullmatch(r'classes\d*\.dex', n)]
-        generated = BUILD / 'intermediates/global_synthetics_dex/debug/generateDebugGlobalSynthetics/classes.dex'
-        gen_bytes = generated.read_bytes()
-        gen_classes = set(Dex(gen_bytes).classes)
         classes = [c for data in dexes for c in Dex(data).classes]
-        check('Global synthetics tool output agrees', gen_bytes in dexes)
-        check('Only module classes or tool-generated classes', all(c.startswith('Ldev/cheeseowl/gmbg/') or c in gen_classes for c in classes))
         check('Entry/provider/activity are in DEX', all('L' + APP.replace('.', '/') + '/' + name + ';' in classes for name in ['DiagnosticModule', 'FeatureProvider', 'InfoActivity']))
-        check('No old package or bundled API definitions', not any(c.startswith(('Ldev/qsbfix/', 'Lio/github/libxposed/')) for c in classes))
+        check('No QSB host, legacy, or bundled API classes',
+              not any(c.startswith(('Lcom/android/quicksearchbox/', 'Ldev/qsbfix/', 'Lio/github/libxposed/')) for c in classes))
+        check('Runtime classes limited to module, reviewed UI libraries, and tool stubs',
+              all(c.startswith(('Ldev/cheeseowl/gmbg/', 'Landroidx/', 'Lkotlin/', 'Lkotlinx/',
+                                'Ltop/yukonga/miuix/', 'Lj$/',
+                                # AndroidX Parcelizer shims and AGP/R8 generated support stubs
+                                'Landroid/support/', 'Landroid/view/', 'Landroid/window/',
+                                'L_COROUTINE/', 'Lcom/android/tools/r8/')) for c in classes))
         check('No old own namespace in DEX strings', not any('dev.qsbfix.diagnostics' in s or 'dev/qsbfix/diagnostics' in s for data in dexes for s in Dex(data).strings))
-        check('No bundled research/source/libraries', not any(n.startswith(('assets/', 'lib/')) or n.endswith(('.apk', '.jar', '.aar', '.java', '.kt', '.jks', '.keystore')) for n in names))
+        allowed_assets = {'assets/dexopt/baseline.prof', 'assets/dexopt/baseline.profm'}
+        allowed_libs = {f'lib/{abi}/libandroidx.graphics.path.so' for abi in ('arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64')}
+        unexpected = [n for n in names if
+                      (n.startswith(('assets/', 'lib/')) and n not in allowed_assets | allowed_libs) or
+                      n.endswith(('.apk', '.jar', '.aar', '.java', '.kt', '.jks', '.keystore'))]
+        check('No bundled research/source/libraries', not unexpected)
     suites = [ET.parse(p).getroot() for p in (BUILD / 'test-results/testDebugUnitTest').glob('TEST-*.xml')]
     total = sum(int(s.get('tests', '0')) for s in suites)
-    check('149 JVM tests without failures/errors/skips', total == 149 and all(all(s.get(k) == '0' for k in ['failures', 'errors', 'skipped']) for s in suites))
+    check('150 JVM tests without failures/errors/skips', total == 150 and all(all(s.get(k) == '0' for k in ['failures', 'errors', 'skipped']) for s in suites))
     lint = TEXT(BUILD / 'reports/lint-results-debug.txt')
     check('Lint zero errors', bool(re.search(r'0 errors, \d+ warnings', lint)))
     files = public_files()

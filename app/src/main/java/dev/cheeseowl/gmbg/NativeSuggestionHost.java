@@ -9,13 +9,13 @@ final class NativeSuggestionHost {
     private final Class<?> listenerClass,itemClass;
     private final Field branch,item,holder,root,type,title,category,packageName,shortcut,app,contact,email,function,exposed;
     NativeSuggestionHost(ClassLoader loader) throws ReflectiveOperationException {
-        listenerClass=Class.forName("I5.d",false,loader);itemClass=Class.forName("n2.g",false,loader);
-        Class<?> holderClass=Class.forName("I5.a",false,loader),viewHolder=Class.forName("androidx.recyclerview.widget.h0",false,loader);
+        listenerClass=Class.forName(TargetSpec.NATIVE_ROW_LISTENER,false,loader);itemClass=Class.forName(TargetSpec.ITEM_MODEL,false,loader);
+        Class<?> holderClass=Class.forName("I5.a",false,loader),viewHolder=Class.forName(TargetSpec.VIEW_HOLDER,false,loader);
         branch=field(listenerClass,"a",int.class);item=field(listenerClass,"b",itemClass);holder=field(listenerClass,"d",holderClass);
         root=field(viewHolder,"a",View.class);type=field(itemClass,"a",String.class);title=field(itemClass,"e",String.class);
         category=field(itemClass,"p0",String.class);packageName=field(itemClass,"i",String.class);shortcut=field(itemClass,"j",String.class);
-        app=field(itemClass,"X",Class.forName("n2.h",false,loader));contact=field(itemClass,"h0",Class.forName("n2.l",false,loader));
-        email=field(itemClass,"i0",String.class);function=field(itemClass,"Z",Class.forName("n2.j",false,loader));exposed=field(itemClass,"c0",boolean.class);
+        app=field(itemClass,"X",Class.forName(TargetSpec.APP_TYPE,false,loader));contact=field(itemClass,"h0",Class.forName(TargetSpec.CONTACT_TYPE,false,loader));
+        email=field(itemClass,"i0",String.class);function=field(itemClass,"Z",Class.forName(TargetSpec.FUNCTION_TYPE,false,loader));exposed=field(itemClass,"c0",boolean.class);
     }
     private static Field field(Class<?> owner,String name,Class<?> type) throws ReflectiveOperationException {
         Field field=owner.getDeclaredField(name);if(field.getType()!=type)throw new NoSuchFieldException();field.setAccessible(true);return field;
