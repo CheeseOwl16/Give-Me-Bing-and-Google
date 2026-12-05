@@ -20,7 +20,7 @@ def main():
         raise SystemExit('Official Android command-line tools are missing from the hosted runner')
     OUT.mkdir(exist_ok=True)
     commands = [([str(manager), '--licenses'], 'y\n' * 100),
-                ([str(manager), 'platforms;android-37', 'build-tools;36.0.0'], None)]
+                ([str(manager), 'platforms;android-37.0', 'build-tools;36.0.0'], None)]
     with (OUT / 'ci-sdk.log').open('w', encoding='utf-8') as log:
         for command, answers in commands:
             run = subprocess.run(command, input=answers, capture_output=True, text=True,
@@ -29,8 +29,14 @@ def main():
             if run.returncode:
                 print('\n'.join((run.stdout + run.stderr).splitlines()[-25:]))
                 raise SystemExit('Official sdkmanager failed; no tests or APK build have been marked successful')
-    if not (sdk / 'platforms/android-37/android.jar').is_file():
+    platform = sdk / 'platforms/android-37.0'
+    if not (platform / 'android.jar').is_file():
         raise SystemExit('Required SDK platform is unavailable')
+    # AGP's compileSdk = 37 resolves the legacy android-37 directory. The official
+    # package installs android-37.0, so provide the same alias Android Studio creates.
+    legacy = sdk / 'platforms/android-37'
+    if not legacy.exists():
+        legacy.symlink_to('android-37.0', target_is_directory=True)
     if not (sdk / 'build-tools/36.0.0/aapt2').is_file():
         raise SystemExit('Required SDK build tools are unavailable')
     print('Required Android platform and build tools are installed; no device operation was performed.')
