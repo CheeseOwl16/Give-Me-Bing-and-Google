@@ -20,6 +20,8 @@ The idea behind this project is simple: I wanted to choose my own search engine 
 
 - **Search history support** — Handles supported web suggestions and search history paths while preserving native behavior such as direct URL navigation.
 
+- **Context-menu search** — Long-press text and choose the system “Search” action; it now follows the selected engine and browser switches instead of opening Xiaomi Browser with Baidu.
+
 GMBG is not intended to replace Xiaomi Search. When a request does not meet the takeover conditions, the module attempts to preserve the original behavior.
 
 ## Compatibility

@@ -49,7 +49,7 @@ def main():
         (private / (name + '.txt')).write_text(outputs[name], encoding='utf-8')
         check(name + ' tool succeeds', run.returncode == 0)
     bad = outputs['badging']
-    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40011'" in bad and "versionName='1.6.0'" in bad)
+    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40013'" in bad and "versionName='1.7.1'" in bad)
     check('APK display name', 'Give Me Bing and Google!' in bad)
     permissions = re.findall(r"^uses-permission: name='([^']+)'", bad, re.M)
     check('APK only declares the reviewed androidx receiver permission',
@@ -68,7 +68,7 @@ def main():
     sources = {p.name: TEXT(p) for p in source.glob('*.java')}
     kotlin_sources = {p.name: TEXT(p) for p in source.glob('*.kt')}
     texts = sources
-    check('Migrated sources', len(sources) == 34 and len(kotlin_sources) == 1 and
+    check('Migrated sources', len(sources) == 36 and len(kotlin_sources) == 1 and
           all(t.startswith('package ' + APP + ';') for t in sources.values()) and
           all(t.startswith('package ' + APP) for t in kotlin_sources.values()))
     check('No old self namespace in sources', all('dev.qsbfix.diagnostics' not in t for t in list(sources.values()) + list(kotlin_sources.values())))
@@ -80,7 +80,7 @@ def main():
     check('Pinned unchanged Wrapper Jar', SHA(ROOT / 'gradle/wrapper/gradle-wrapper.jar') == '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7')
     target = texts['TargetSpec.java']
     check('Pinned QSB safety identifiers', all(v in target for v in [TARGET, '13.1.0.112735', '213010035L', '171dd563dc867104b6f83fbf1569a17efdfbf1b4d07cceffe6ccf7fba3b06b74', 'c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025']))
-    check('Twenty-two business Hook specs', target.count('new Spec(') == 22)
+    check('Twenty-three business Hook specs', target.count('new Spec(') == 23)
     check('API102 runtime guard retained', 'getApiVersion()!=102' in texts['DiagnosticModule.java'])
     check('Engine/browser independent keys', all(k in texts['FeatureProvider.java'] for k in ['takeover_enabled', 'browser_enabled', 'engine_choice', 'revision']))
     with zipfile.ZipFile(apk) as archive:

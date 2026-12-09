@@ -102,6 +102,18 @@ public final class DiagnosticModule extends XposedModule {
                             refreshFeatures();
                             observe(spec,DiagnosticLog.Phase.BEFORE,frame[0],chain,null,false,state,suggestions);
                         },() -> {
+                            if(spec.id()==DiagnosticLog.Hook.SEARCH_PENDING){
+                                PendingSearchIntent.strip(lastFlags,chain.getThisObject());
+                                return chain.proceed();
+                            }
+                            if(spec.id()==DiagnosticLog.Hook.ACTIVITY_DISPATCH){
+                                Object[] rewritten=ContextMenuSearch.rewrite(lastFlags,chain.getArg(0),chain.getArg(1));
+                                if(rewritten!=null){
+                                    events.emit(DiagnosticLog.Event.BROWSER_ROUTE,DiagnosticLog.Hook.ACTIVITY_DISPATCH,
+                                        DiagnosticLog.Phase.BEFORE,frame[0],true,lastFlags!=null && lastFlags.browser());
+                                    return chain.proceed(rewritten);
+                                }
+                            }
                             if(histories!=null && spec.id()==DiagnosticLog.Hook.HISTORY_RECEIVE)
                                 return histories.receive(chain,frame[0],chain::proceed);
                             if(nativeSuggestions!=null && spec.id()==DiagnosticLog.Hook.NATIVE_ROW)

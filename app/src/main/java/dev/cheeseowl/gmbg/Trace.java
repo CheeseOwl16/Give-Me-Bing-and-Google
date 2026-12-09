@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /** Thread-local causality, not stack traces or cross-thread attribution. */
 final class Trace {
     enum Kind { USER, WRITE, PARSE, PROPAGATE, BROWSER, QUERY, TEMPLATE, ITEM, ENCODE,
-        COMPLETION, UI_SEARCH, UI_EXECUTE, WEB_DIRECT, WEB_PREPARE, SUGGEST_JS, SUGGEST_NATIVE, BUSINESS_DISPATCH, NATIVE_ROW, HISTORY_RECEIVE }
+        COMPLETION, UI_SEARCH, UI_EXECUTE, WEB_DIRECT, WEB_PREPARE, SUGGEST_JS, SUGGEST_NATIVE, BUSINESS_DISPATCH, SEARCH_PENDING, NATIVE_ROW, HISTORY_RECEIVE }
     enum Source { USER, CONFIG, USER_CONFIG, OTHER }
     record Frame(long id, long parent, Kind kind) {}
     private final AtomicLong calls = new AtomicLong();

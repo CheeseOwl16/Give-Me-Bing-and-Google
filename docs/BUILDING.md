@@ -11,7 +11,7 @@
 | UI | Kotlin + Jetpack Compose，Miuix 0.9.4（HyperOS 风格） |
 | 编译 API | 现代 libxposed 102.0.0，compileOnly 固定摘要 Jar |
 | JVM 测试 | JUnit 4.13.2，传递依赖 Hamcrest Core 1.3 |
-| 版本 | 1.6.0 / 40011；debug 与 release 均启用 R8 |
+| 版本 | 1.7.1 / 40013；debug 与 release 均启用 R8 |
 
 设置 `JAVA_HOME` 指向自己的 JDK，`ANDROID_HOME` 或 `ANDROID_SDK_ROOT` 指向自己的 SDK。不要提交 `local.properties`、用户 Gradle 缓存或密钥。工程没有固定用户名、SDK/JDK/Gradle 安装路径，也不读取外部 APK、DEX 或研究档案。
 

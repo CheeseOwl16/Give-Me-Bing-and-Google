@@ -7,14 +7,15 @@ plugins {
 
 // Formal signing material lives outside the repo in 09_keystore. If it is absent,
 // release builds are left unsigned instead of silently falling back to the debug key.
-val keystorePropertiesFile = rootProject.file("../09_keystore/keystore.properties")
+val keystorePropertiesFile = listOf(
+    rootProject.file("../09_keystore/keystore.properties"),
+    rootProject.file("../../09_keystore/keystore.properties")
+).firstOrNull { it.exists() }
 val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        // Properties.load(InputStream) is ISO-8859-1; use UTF-8 so the Chinese path survives.
-        keystorePropertiesFile.reader(Charsets.UTF_8).use { load(it) }
-    }
+    // Properties.load(InputStream) is ISO-8859-1; use UTF-8 so the Chinese path survives.
+    keystorePropertiesFile?.reader(Charsets.UTF_8)?.use { load(it) }
 }
-val hasReleaseSigning = keystorePropertiesFile.exists()
+val hasReleaseSigning = keystorePropertiesFile != null
 
 android {
     namespace = "dev.cheeseowl.gmbg"
@@ -24,8 +25,8 @@ android {
         applicationId = "dev.cheeseowl.gmbg"
         minSdk = 28
         targetSdk = 35
-        versionCode = 40011
-        versionName = "1.6.0"
+        versionCode = 40013
+        versionName = "1.7.1"
     }
     signingConfigs {
         if (hasReleaseSigning) {

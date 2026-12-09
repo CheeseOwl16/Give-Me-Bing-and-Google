@@ -69,7 +69,8 @@ final class TargetSpec {
                 "android.content.Context", "java.lang.String", "java.lang.String", "java.lang.String", "boolean"),
             new Spec(DiagnosticLog.Hook.TEMPLATE, Trace.Kind.TEMPLATE, F, "h", "java.lang.String", false, "android.content.Context"),
             new Spec(DiagnosticLog.Hook.ITEM, Trace.Kind.ITEM, F, "e", "com.android.quicksearchbox.xiaomi.searchengine.h", false),
-            new Spec(DiagnosticLog.Hook.ENCODE, Trace.Kind.ENCODE, LAUNCHER, encode, "java.lang.String", true, "java.lang.String", "java.lang.String")
+            new Spec(DiagnosticLog.Hook.ENCODE, Trace.Kind.ENCODE, LAUNCHER, encode, "java.lang.String", true, "java.lang.String", "java.lang.String"),
+            new Spec(DiagnosticLog.Hook.SEARCH_PENDING, Trace.Kind.SEARCH_PENDING, "com.android.quicksearchbox.xiaomi.XiaomiSearch", "onCreate", "void", false, "android.os.Bundle")
         };
         OBSERVERS = new Spec[]{
             new Spec(DiagnosticLog.Hook.COMPLETION, Trace.Kind.COMPLETION, UI_LISTENER, "n", "void", false, "java.lang.String", "java.lang.String", "boolean"),

@@ -65,13 +65,13 @@ def main():
     main_java = list((ROOT / 'app/src/main/java/dev/cheeseowl/gmbg').glob('*.java'))
     main_kotlin = list((ROOT / 'app/src/main/java/dev/cheeseowl/gmbg').glob('*.kt'))
     test_java = list((ROOT / 'app/src/test/java/dev/cheeseowl/gmbg').glob('*.java'))
-    check('All original source/test units present', len(main_java) == 34 and len(main_kotlin) == 1 and len(test_java) == 7)
+    check('All original source/test units present', len(main_java) == 36 and len(main_kotlin) == 1 and len(test_java) == 7)
     check('All source units use GMBG namespace',
           all(TEXT(p).startswith('package dev.cheeseowl.gmbg;') for p in main_java + test_java) and
           all(TEXT(p).startswith('package dev.cheeseowl.gmbg') for p in main_kotlin))
     check('All 150 test methods present', sum(len(re.findall(r'@Test\b', TEXT(p))) for p in test_java) == 150)
     target = TEXT(ROOT / 'app/src/main/java/dev/cheeseowl/gmbg/TargetSpec.java')
-    check('Hook scope/version pins match 13.1.0', all(v in target for v in ['com.android.quicksearchbox', '13.1.0.112735', '213010035L', '171dd563dc867104b6f83fbf1569a17efdfbf1b4d07cceffe6ccf7fba3b06b74']) and target.count('new Spec(') == 22)
+    check('Hook scope/version pins match 13.1.0', all(v in target for v in ['com.android.quicksearchbox', '13.1.0.112735', '213010035L', '171dd563dc867104b6f83fbf1569a17efdfbf1b4d07cceffe6ccf7fba3b06b74']) and target.count('new Spec(') == 23)
     props = TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/module.prop')
     check('Modern API102 metadata', all(v in props for v in ['minApiVersion=102', 'targetApiVersion=102', 'exceptionMode=protective']))
     check('Modern entry and scope', TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/java_init.list').strip() == 'dev.cheeseowl.gmbg.DiagnosticModule' and TEXT(ROOT / 'app/src/main/resources/META-INF/xposed/scope.list').strip() == 'com.android.quicksearchbox')
@@ -80,7 +80,7 @@ def main():
     check('Read-only provider identity', manifest.find('application/provider').get(ns + 'authorities') == 'dev.cheeseowl.gmbg.flags')
     check('No network or other requested permissions', not manifest.findall('uses-permission'))
     own_gradle = TEXT(ROOT / 'app/build.gradle.kts')
-    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40011', 'versionName = "1.6.0"']))
+    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40013', 'versionName = "1.7.1"']))
     check('CI SDK/build tool values match source', 'compileSdk = 37' in own_gradle and 'buildToolsVersion = "36.0.0"' in own_gradle)
     check('Kotlin/Compose/Miuix UI toolchain declared', all(v in own_gradle for v in [
         'org.jetbrains.kotlin.plugin.compose', 'compose = true',
