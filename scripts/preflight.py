@@ -80,7 +80,7 @@ def main():
     check('Read-only provider identity', manifest.find('application/provider').get(ns + 'authorities') == 'dev.cheeseowl.gmbg.flags')
     check('No network or other requested permissions', not manifest.findall('uses-permission'))
     own_gradle = TEXT(ROOT / 'app/build.gradle.kts')
-    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40013', 'versionName = "1.7.1"']))
+    check('Candidate identity preserved', all(v in own_gradle for v in ['namespace = "dev.cheeseowl.gmbg"', 'applicationId = "dev.cheeseowl.gmbg"', 'versionCode = 40015', 'versionName = "1.7.3"']))
     check('CI SDK/build tool values match source', 'compileSdk = 37' in own_gradle and 'buildToolsVersion = "36.0.0"' in own_gradle)
     check('Kotlin/Compose/Miuix UI toolchain declared', all(v in own_gradle for v in [
         'org.jetbrains.kotlin.plugin.compose', 'compose = true',

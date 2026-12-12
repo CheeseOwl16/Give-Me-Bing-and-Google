@@ -95,8 +95,9 @@ final class EngineTakeover {
     private static String source(String origin){
         if(origin==null || origin.length()>2048)return null;
         if("history".equals(origin))return origin;
-        try{Object value=new JSONObject(origin).opt("source");return value instanceof String?(String)value:null;}
-        catch(Exception ignored){return null;}
+        try{Object value=new JSONObject(origin).opt("source");if(value instanceof String)return (String)value;}
+        catch(Exception ignored){/* plain-string origin */ }
+        return origin;
     }
     private Object template(XposedInterface.Chain chain,Request r) throws Throwable {
         if(r.dispatched && r.candidate==null)return chain.proceed();

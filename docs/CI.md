@@ -40,7 +40,7 @@ GitHub 托管 `ubuntu-24.04`，JDK21 / Temurin，项目 Wrapper9.7.0、AGP9.3.3�
 
 ## 真实验证边界
 
-- LOCAL_PASS（2026-12-09，1.7.1）：本机 Windows + JDK21 + Gradle 9.7.0，在包含中文的工程路径下完成 `testDebugUnitTest` 150 项通过、`lintDebug` 0 errors / 8 warnings、debug/release 打包；`preflight.py` 29/29、`verify.py` 38/38。Gradle 9.7.0 修复了旧版 worker 参数文件编码问题。
+- LOCAL_PASS（2026-12-09，1.7.3）：本机 Windows + JDK21 + Gradle 9.7.0，在包含中文的工程路径下完成 `testDebugUnitTest` 150 项通过、`lintDebug` 0 errors / 8 warnings、debug/release 打包；`preflight.py` 29/29、`verify.py` 38/38。Gradle 9.7.0 修复了旧版 worker 参数文件编码问题。
 - 历史：Gradle 9.5.0 在这台机器上因 worker 参数文件按 UTF-8 写入、JVM 按系统 ANSI 编码读取而找不到测试类；该问题不是测试断言失败，已由升级 Wrapper 解决。
 - Docker daemon 不可用，WSL 访问受限，未通过本地 Linux 环境模拟 runner。没有启动 Docker 服务、虚拟机或 Android 模拟器。
 - 工作流 YAML 已本地解析，官方 Action 输入和权限/顺序/Artifact 白名单已静态核对。辅助解析器只在本地使用；CI 源码检查仍为 Python 标准库，无新的公开 PyYAML 依赖。

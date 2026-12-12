@@ -25,8 +25,8 @@ android {
         applicationId = "dev.cheeseowl.gmbg"
         minSdk = 28
         targetSdk = 35
-        versionCode = 40013
-        versionName = "1.7.1"
+        versionCode = 40015
+        versionName = "1.7.3"
     }
     signingConfigs {
         if (hasReleaseSigning) {

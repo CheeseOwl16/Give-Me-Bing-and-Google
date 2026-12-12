@@ -49,7 +49,7 @@ def main():
         (private / (name + '.txt')).write_text(outputs[name], encoding='utf-8')
         check(name + ' tool succeeds', run.returncode == 0)
     bad = outputs['badging']
-    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40013'" in bad and "versionName='1.7.1'" in bad)
+    check('APK applicationId/version', f"name='{APP}'" in bad and "versionCode='40015'" in bad and "versionName='1.7.3'" in bad)
     check('APK display name', 'Give Me Bing and Google!' in bad)
     permissions = re.findall(r"^uses-permission: name='([^']+)'", bad, re.M)
     check('APK only declares the reviewed androidx receiver permission',
